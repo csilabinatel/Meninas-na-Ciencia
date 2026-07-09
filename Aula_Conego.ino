@@ -13,8 +13,8 @@ const char* mqttServer = "0d7c95f4e39541858c28b9278c812618.s1.eu.hivemq.cloud";
 const char* mqttUser = "INATEL";           
 const char* mqttPassword = "Telecom2025";  
 const int mqttPort = 8883;   
-const char* ID = "abc";  // Nome do dispositivo que deve ser único
-const char* mqttTopicPub = "dupla02";  // Tópico onde o ESP vai publicar mensagens
+const char* ID = "MudeEsseNome";  // Nome do dispositivo que deve ser único
+const char* mqttTopicPub = "NomeDoTopico";  // Tópico onde o ESP vai publicar mensagens
 
 WiFiClientSecure espClient;  
 PubSubClient client(espClient);
