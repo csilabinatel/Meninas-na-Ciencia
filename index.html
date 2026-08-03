@@ -71,30 +71,44 @@ Conectando ao MQTT...
 <script>
 
 const options = {
-    username: "INATEL",
-    password: "Telecom2025",
-    clientId: "web_" + Math.random().toString(16).substr(2,8),
+    username: "paula",
+    password: "12345678",
+    clientId: "web_" + Math.random().toString(16).substring(2,10),
     clean: true,
-    reconnectPeriod: 5000
+    reconnectPeriod: 5000,
+    connectTimeout: 30000
 };
 
+// Tente primeiro com /mqtt
 const client = mqtt.connect(
-    "wss://0d7c95f4e39541858c28b9278c812618.s1.eu.hivemq.cloud:8884/mqtt",
+    "wss://c3fb64c756d440c18155aa832debd486.s1.eu.hivemq.cloud:8884/mqtt",
     options
 );
 
 client.on("connect", () => {
 
+    console.log("Conectado!");
+
     document.getElementById("status").innerHTML =
     "🟢 Conectado ao MQTT";
 
-    client.subscribe("dupla02");
+    client.subscribe("aviso", (err) => {
+
+        if(err){
+            console.error(err);
+        }else{
+            console.log("Inscrito no tópico aviso");
+        }
+
+    });
 
 });
 
 client.on("message", (topic, message) => {
 
-    const valor = message.toString();
+    const valor = message.toString().trim();
+
+    console.log("Mensagem recebida:", valor);
 
     if(valor === "1"){
 
@@ -109,8 +123,7 @@ client.on("message", (topic, message) => {
         "Um pedido de socorro foi acionado.<br>Verifique imediatamente a situação!";
 
     }
-
-    if(valor === "0"){
+    else if(valor === "0"){
 
         document.body.style.background = "#2ecc71";
 
@@ -126,14 +139,37 @@ client.on("message", (topic, message) => {
 
 });
 
-client.on("error", () => {
+client.on("reconnect", () => {
+
+    console.log("Reconectando...");
+
     document.getElementById("status").innerHTML =
-    "❌ Erro de conexão";
+    "🟡 Reconectando...";
+
 });
 
-client.on("reconnect", () => {
+client.on("offline", () => {
+
+    console.log("Offline");
+
     document.getElementById("status").innerHTML =
-    "Reconectando...";
+    "⚪ Offline";
+
+});
+
+client.on("close", () => {
+
+    console.log("Conexão fechada");
+
+});
+
+client.on("error", (err) => {
+
+    console.error("Erro:", err);
+
+    document.getElementById("status").innerHTML =
+    "❌ " + err.message;
+
 });
 
 </script>
